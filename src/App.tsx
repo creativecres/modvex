@@ -2940,6 +2940,8 @@ export function App() {
         { label: "Exportar variables a CSV", shortcut: "Ctrl+E", onSelect: exportMeasuresCsv, disabled: !pattern },
         { label: "", separator: true },
         { label: "Importar patrón Seamly (.val)…", onSelect: () => seamlyPatternRef.current?.click() },
+        { label: "", separator: true },
+        { label: "Volver a la landing", onSelect: () => { window.location.href = "/"; } },
       ],
     },
     {
@@ -3130,8 +3132,10 @@ export function App() {
       <header className="toolbar">
         <div className="toolbar-row">
         <h1 className="brand" aria-label="MODVEX">
-          <img className="brand-mark" src={markUrl} alt="" />
-          <span className="brand-word">MODVEX</span>
+          <a className="brand-link" href="/" title="Volver a la landing de MODVEX">
+            <img className="brand-mark" src={markUrl} alt="" />
+            <span className="brand-word">MODVEX</span>
+          </a>
         </h1>
         <span className="brand-sep" aria-hidden="true">/</span>
         <p className="document-name">{pattern?.name ?? "Sin patrón"}</p>
