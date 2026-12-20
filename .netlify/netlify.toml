@@ -62,6 +62,18 @@ for = "/favicon.svg"
 Cache-Control = "public, max-age=0, must-revalidate"
 
 [[redirects]]
+from = "/app/*"
+to = "/app/index.html"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
 from = "/*"
 to = "/index.html"
 status = 200.0

@@ -1,28 +1,474 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MODVEX — Ingeniería de patrones textiles | CreativeCR</title>
-    <meta
-      name="description"
-      content="MODVEX es la aplicación de CreativeCR para ingeniería determinista de patrones textiles: construcción paramétrica de piezas, medidas, escalado y exportación DXF."
-    />
-    <link rel="canonical" href="https://modvex.creativecr.es/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="CreativeCR" />
-    <meta property="og:title" content="MODVEX — Ingeniería de patrones textiles" />
-    <meta
-      property="og:description"
-      content="Ingeniería determinista de patrones textiles: construcción paramétrica, medidas, escalado y DXF. Por CreativeCR."
-    />
-    <meta property="og:url" content="https://modvex.creativecr.es/" />
-    <meta name="twitter:card" content="summary" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-    />
-  </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MODVEX — CAD de Patronaje Paramétrico Libre | CreativeCR</title>
+  <meta name="description" content="MODVEX es el CAD de patronaje de ropa 100% propio de CreativeCR: trazado paramétrico con fórmulas de medidas, curvas spline, piezas con margen de costura, mesa de corte, impresión en mosaico 1:1 e importación Seamly2D. Gratis, en español, web y desktop, listo para pantalla táctil." />
+  <meta name="keywords" content="modvex, patronaje cad, patrones de costura, patronaje digital, software de patronaje gratis, cad confección, margen de costura, mesa de corte, mosaico impresión, seamly2d, val vit smis, máquina de coser, CreativeCR, Costa Rica" />
+  <meta name="author" content="CreativeCR" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#0D9488" />
+  <link rel="canonical" href="https://modvex.creativecr.es/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MODVEX — CreativeCR" />
+  <meta property="og:locale" content="es_CR" />
+  <meta property="og:url" content="https://modvex.creativecr.es/" />
+  <meta property="og:title" content="MODVEX — CAD de Patronaje Paramétrico Libre" />
+  <meta property="og:description" content="Del trazo técnico a la mesa de corte: fórmulas con medidas, spline multipunto, piezas con margen, anidado e impresión en mosaico 1:1. 100% CreativeCR, gratis y en español." />
+  <meta property="og:image" content="https://creativecr.es/img/articulos/modvex/modvex-import-val.jpg" />
+  <meta property="og:image:width" content="1440" />
+  <meta property="og:image:height" content="900" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MODVEX — CAD de Patronaje Paramétrico Libre" />
+  <meta name="twitter:description" content="Patronaje de ropa paramétrico, libre y en español. Herramienta propia de CreativeCR." />
+  <meta name="twitter:image" content="https://creativecr.es/img/articulos/modvex/modvex-import-val.jpg" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "MODVEX",
+        "url": "https://modvex.creativecr.es/",
+        "applicationCategory": "DesignApplication",
+        "applicationSubCategory": "Pattern CAD / patronaje",
+        "operatingSystem": "Web, Windows",
+        "inLanguage": "es",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "author": { "@type": "Organization", "name": "CreativeCR", "url": "https://creativecr.es" },
+        "description": "CAD de patronaje paramétrico: bloques con fórmulas de medidas, piezas con margen de costura, mesa de corte con anidado, impresión en mosaico 1:1 e importación Seamly2D."
+      },
+      {
+        "@type": "WebSite",
+        "name": "MODVEX",
+        "url": "https://modvex.creativecr.es/",
+        "inLanguage": "es",
+        "publisher": { "@type": "Organization", "name": "CreativeCR", "url": "https://creativecr.es" }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ink: #14171f;
+      --ink-soft: #47505f;
+      --paper: #faf8f4;
+      --card: #ffffff;
+      --teal: #0d9488;
+      --teal-deep: #0f766e;
+      --violet: #7741dc;
+      --blue: #106fb4;
+      --cyan: #09b2db;
+      --line: #e5e1d8;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* ---------- NAV ---------- */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(250,248,244,.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-in { display: flex; align-items: center; gap: 14px; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: .12em; font-size: 19px; }
+    .brand img { width: 34px; height: 34px; }
+    .brand span.grad {
+      background: linear-gradient(90deg, var(--teal), var(--violet));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .nav-links { display: flex; gap: 26px; margin-left: auto; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+    .nav-links a:hover { color: var(--teal); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 700; font-size: 15px; border-radius: 14px;
+      padding: 13px 26px; border: 0; cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+      color: #fff; box-shadow: 0 8px 24px rgba(13,148,136,.35);
+    }
+    .btn-primary:hover { box-shadow: 0 12px 32px rgba(13,148,136,.45); }
+    .btn-ghost { border: 2px solid var(--line); color: var(--ink); background: var(--card); }
+    .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+    .btn-nav { padding: 9px 18px; font-size: 13px; border-radius: 10px; }
+    @media (max-width: 760px) { .nav-links { display: none; } }
+
+    /* ---------- HERO ---------- */
+    .hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; padding: 72px 0 56px; }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; padding-top: 40px; } }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 12px; font-weight: 700;
+      color: var(--teal-deep); background: rgba(13,148,136,.1);
+      border: 1px solid rgba(13,148,136,.3); border-radius: 999px;
+      padding: 6px 14px; margin-bottom: 22px;
+    }
+    .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+    h1 { font-size: clamp(38px, 5.4vw, 60px); line-height: 1.04; font-weight: 900; letter-spacing: -.02em; }
+    h1 .grad { background: linear-gradient(92deg, var(--teal) 10%, var(--cyan) 45%, var(--violet) 90%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .sub { margin-top: 20px; font-size: 17px; line-height: 1.65; color: var(--ink-soft); max-width: 540px; }
+    .sub code { font-family: var(--mono); font-size: .85em; background: rgba(119,65,220,.1); color: var(--violet); padding: 2px 6px; border-radius: 6px; }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+    .chip { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--ink-soft); border: 1px solid var(--line); background: var(--card); padding: 7px 13px; border-radius: 8px; }
+    .chip b { color: var(--teal-deep); }
+
+    /* ---------- HERO ART (animated) ---------- */
+    .stage {
+      position: relative; border-radius: 24px; overflow: hidden;
+      background: linear-gradient(160deg, #0b1a24 0%, #10303a 55%, #0d3f3a 100%);
+      box-shadow: 0 30px 80px -20px rgba(11,30,36,.55), inset 0 0 0 1px rgba(94,234,212,.12);
+      aspect-ratio: 11/9;
+    }
+    .stage svg { width: 100%; height: 100%; display: block; }
+    .grid-line { stroke: rgba(94,234,212,.09); stroke-width: 1; }
+
+    @keyframes needleBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(16px); } }
+    @keyframes drawPath { to { stroke-dashoffset: 0; } }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes spoolSpin { to { transform: rotate(360deg); } }
+    @keyframes presser { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes dimPulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+    .needle { animation: needleBob 1.15s cubic-bezier(.45,0,.55,1) infinite; }
+    .presser { animation: presser 1.15s cubic-bezier(.45,0,.55,1) infinite; }
+    .spool-lines { transform-origin: center; transform-box: fill-box; animation: spoolSpin 8s linear infinite; }
+    .trace { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: drawPath 7s cubic-bezier(.4,.05,.3,1) .6s infinite; }
+    .trace2 { stroke-dasharray: 900; stroke-dashoffset: 900; animation: drawPath 7s cubic-bezier(.4,.05,.3,1) 1.4s infinite; }
+    .seam { stroke-dasharray: 1300; stroke-dashoffset: 1300; animation: drawPath 7s cubic-bezier(.4,.05,.3,1) 3.2s infinite; }
+    .fade-late { opacity: 0; animation: fadeIn .9s ease-out forwards; }
+    .chip-float { animation: floaty 5s ease-in-out infinite; }
+    .dim { animation: dimPulse 3.4s ease-in-out infinite; }
+
+    /* ---------- SECTIONS ---------- */
+    section { padding: 84px 0; }
+    .kicker { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: .18em; color: var(--teal); text-transform: uppercase; margin-bottom: 14px; }
+    h2 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; letter-spacing: -.02em; }
+    .lead { margin-top: 14px; font-size: 16px; color: var(--ink-soft); line-height: 1.65; max-width: 640px; }
+
+    .grid { display: grid; gap: 18px; margin-top: 44px; }
+    .grid.cols3 { grid-template-columns: repeat(3, 1fr); }
+    .grid.cols2 { grid-template-columns: repeat(2, 1fr); }
+    @media (max-width: 900px) { .grid.cols3, .grid.cols2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 26px; transition: transform .18s, box-shadow .18s, border-color .18s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(13,148,136,.4); box-shadow: 0 18px 40px -18px rgba(13,148,136,.3); }
+    .card .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 21px; margin-bottom: 16px; }
+    .card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .card p { font-size: 14px; line-height: 1.6; color: var(--ink-soft); }
+    .card code { font-family: var(--mono); font-size: .82em; background: rgba(13,148,136,.1); color: var(--teal-deep); padding: 1px 5px; border-radius: 5px; }
+
+    .mode-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-top: 44px; }
+    @media (max-width: 900px) { .mode-row { grid-template-columns: 1fr; } }
+    .mode { border-radius: 18px; padding: 28px; color: #e9f6f4; position: relative; overflow: hidden; min-height: 210px; }
+    .mode::after { content: attr(data-num); position: absolute; right: 18px; top: 8px; font-size: 76px; font-weight: 900; opacity: .1; font-family: var(--mono); }
+    .mode.m1 { background: linear-gradient(150deg, #0f766e, #0b3f3a); }
+    .mode.m2 { background: linear-gradient(150deg, #106fb4, #0a2e4a); }
+    .mode.m3 { background: linear-gradient(150deg, #7741dc, #2e1a5e); }
+    .mode h3 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+    .mode p { font-size: 14px; line-height: 1.65; color: rgba(233,246,244,.85); }
+    .mode .kbd { display:inline-block; margin-top:14px; font-family: var(--mono); font-size: 11px; border: 1px solid rgba(255,255,255,.35); border-bottom-width: 3px; border-radius: 6px; padding: 3px 9px; }
+
+    .strip {
+      margin-top: 44px; border-radius: 20px; padding: 34px;
+      display: grid; grid-template-columns: 1.2fr .8fr; gap: 30px; align-items: center;
+      background: linear-gradient(135deg, #141c33, #1d1240);
+      color: #e9e6f7; border: 1px solid rgba(119,65,220,.35);
+    }
+    @media (max-width: 900px) { .strip { grid-template-columns: 1fr; } }
+    .strip h3 { font-size: 21px; font-weight: 800; margin-bottom: 12px; }
+    .strip p { font-size: 14.5px; line-height: 1.7; color: rgba(233,230,247,.8); }
+    .strip code { font-family: var(--mono); font-size: .85em; background: rgba(9,178,219,.15); color: var(--cyan); padding: 2px 7px; border-radius: 6px; }
+    .formula-box { font-family: var(--mono); font-size: 14px; background: rgba(0,0,0,.35); border: 1px solid rgba(119,65,220,.4); border-radius: 14px; padding: 20px 22px; line-height: 2; }
+    .formula-box .k { color: var(--cyan); } .formula-box .v { color: #a78bfa; } .formula-box .n { color: #5eead4; }
+
+    /* ---------- CTA ---------- */
+    .cta-final {
+      text-align: center; border-radius: 26px; padding: 70px 30px;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-deep) 55%, #0b3f3a 100%);
+      color: #fff; position: relative; overflow: hidden;
+    }
+    .cta-final::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: radial-gradient(circle at 15% 20%, rgba(255,255,255,.14) 0 6px, transparent 7px),
+        radial-gradient(circle at 85% 80%, rgba(255,255,255,.1) 0 9px, transparent 10px);
+    }
+    .cta-final h2 { color: #fff; }
+    .cta-final p { margin: 16px auto 30px; color: rgba(255,255,255,.85); max-width: 560px; font-size: 16px; line-height: 1.6; }
+    .btn-white { background: #fff; color: var(--teal-deep); }
+
+    /* ---------- FOOTER ---------- */
+    footer { border-top: 1px solid var(--line); padding: 46px 0 40px; margin-top: 40px; }
+    .foot { display: flex; flex-wrap: wrap; gap: 30px; align-items: flex-start; justify-content: space-between; }
+    .foot .col h4 { font-size: 12px; font-family: var(--mono); letter-spacing: .15em; color: var(--ink-soft); margin-bottom: 12px; text-transform: uppercase; }
+    .foot .col a { display: block; font-size: 14px; color: var(--ink-soft); padding: 4px 0; }
+    .foot .col a:hover { color: var(--teal); }
+    .social { display: flex; gap: 10px; }
+    .social a { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: var(--card); transition: all .15s; }
+    .social a:hover { border-color: var(--teal); transform: translateY(-2px); }
+    .social svg { width: 18px; height: 18px; fill: var(--ink-soft); }
+    .social a:hover svg { fill: var(--teal); }
+    .copy { text-align: center; margin-top: 36px; font-size: 13px; color: var(--ink-soft); }
+    .copy b { color: var(--teal-deep); }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="wrap nav-in">
+      <a class="brand" href="/" aria-label="MODVEX inicio">
+        <img src="/modvex-mark.svg" alt="Logo MODVEX" width="34" height="34" />
+        <span>MOD<span class="grad">VEX</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#caracteristicas">Características</a>
+        <a href="#flujo">Flujo de trabajo</a>
+        <a href="#compatibilidad">Compatibilidad</a>
+        <a href="https://creativecr.es/articulo-modvex.html" target="_blank" rel="noopener">Manual</a>
+        <a href="https://creativecr.es/" target="_blank" rel="noopener">CreativeCR</a>
+      </div>
+      <a class="btn btn-primary btn-nav" href="/app/">Abrir MODVEX →</a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- HERO -->
+    <header class="hero" id="inicio">
+      <div>
+        <span class="badge">PATRONAJE CAD · 100% CREATIVECR · GRATIS</span>
+        <h1>Del trazo técnico<br/>a la <span class="grad">mesa de corte</span></h1>
+        <p class="sub">
+          MODVEX convierte tus medidas en patrones de costura paramétricos:
+          escribís <code>waist_circ/4</code> y la geometría se calcula sola.
+          Curvas spline, pinzas, margen de costura, mesa de tendido e impresión
+          en mosaico a escala real — libre, en español y hasta en la pantalla
+          táctil de tu máquina de coser.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="/app/">🧵 Entrar a la herramienta</a>
+          <a class="btn btn-ghost" href="https://creativecr.es/articulo-modvex.html" target="_blank" rel="noopener">📖 Leer el manual completo</a>
+        </div>
+        <div class="chips">
+          <span class="chip">Engine <b>Rust + React</b></span>
+          <span class="chip">Importa <b>.val / .vit / .smis</b></span>
+          <span class="chip">Mosaico <b>1:1 real</b></span>
+          <span class="chip"><b>100%</b> local-first</span>
+        </div>
+      </div>
+
+      <!-- Animated scene: sewing machine drafting a pattern -->
+      <div class="stage" role="img" aria-label="Animación: una máquina de coser traza un patrón paramétrico">
+        <svg viewBox="0 0 660 540" fill="none">
+          <!-- background grid -->
+          <g>
+            <path class="grid-line" d="M0 60H660M0 120H660M0 180H660M0 240H660M0 300H660M0 360H660M0 420H660M0 480H660"/>
+            <path class="grid-line" d="M60 0V540M120 0V540M180 0V540M240 0V540M300 0V540M360 0V540M420 0V540M480 0V540M540 0V540M600 0V540"/>
+          </g>
+
+          <!-- pattern sheet being drafted -->
+          <g transform="translate(300,130)">
+            <rect x="0" y="0" width="330" height="380" rx="10" fill="#fbfaf6" opacity="0.96"/>
+            <!-- construction lines -->
+            <g stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 5">
+              <path d="M40 40V340M40 40H290M290 40V340M40 340H290"/>
+            </g>
+            <!-- drafted outline (draws itself) -->
+            <path class="trace" d="M60 60 L250 60 C262 95 268 130 264 165 C282 200 288 240 280 280 L250 320 L60 320 Z"
+                  stroke="#0d9488" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- spline of the armhole -->
+            <path class="trace2" d="M60 60 C95 78 118 120 118 170 C118 230 95 290 60 320"
+                  stroke="#7741dc" stroke-width="3" stroke-linecap="round"/>
+            <!-- seam allowance (dashed, appears later) -->
+            <path class="seam" d="M46 46 L262 46 C278 92 286 132 281 172 C301 208 308 250 298 292 L262 334 L46 334 Z"
+                  stroke="#f59e0b" stroke-width="2" stroke-dasharray="10 7"/>
+            <!-- grainline arrow -->
+            <g class="fade-late" style="animation-delay:4.6s">
+              <path d="M155 90V290" stroke="#106fb4" stroke-width="2"/>
+              <path d="M155 90l-7 14h14z M155 290l-7-14h14z" fill="#106fb4"/>
+              <text x="168" y="192" font-family="monospace" font-size="12" fill="#106fb4" font-weight="700">hilo</text>
+            </g>
+            <!-- notches -->
+            <g class="fade-late" style="animation-delay:5.2s" fill="#0f766e">
+              <path d="M60 190l-9 -4v8z"/><path d="M60 210l-9 -4v8z"/><path d="M275 240l9 -4v8z"/>
+            </g>
+            <!-- labels -->
+            <g class="fade-late" style="animation-delay:5.7s" font-family="monospace" font-size="11" fill="#47505f">
+              <text x="60" y="52">A</text><text x="245" y="52">A1</text><text x="66" y="340">A2</text><text x="252" y="340">A3</text>
+            </g>
+            <!-- formula label -->
+            <g class="fade-late chip-float" style="animation-delay:6.3s">
+              <rect x="86" y="146" width="158" height="30" rx="8" fill="#141c33"/>
+              <text x="98" y="166" font-family="monospace" font-size="13" fill="#5eead4">waist_circ/4 − 20</text>
+            </g>
+          </g>
+
+          <!-- sewing machine (left, side profile) -->
+          <g>
+            <!-- arm + head body -->
+            <path d="M60 60 h150 a26 26 0 0 1 26 26 v150 a30 30 0 0 0 30 30 h10 v60 h-96 v-14 c0-42-14-84-32-118 l-18 -34 z" fill="#152c38" stroke="#0d9488" stroke-width="2.5"/>
+            <!-- column -->
+            <rect x="58" y="60" width="52" height="330" rx="14" fill="#152c38" stroke="#0d9488" stroke-width="2.5"/>
+            <!-- spool + thread -->
+            <g transform="translate(84,30)">
+              <rect x="-16" y="-14" width="32" height="34" rx="6" fill="#1e3a4a" stroke="#7741dc" stroke-width="2"/>
+              <g class="spool-lines" stroke="#7741dc" stroke-width="1.6" opacity=".8">
+                <path d="M-12 -6 h24 M-12 2 h24 M-12 10 h24"/>
+              </g>
+            </g>
+            <!-- thread path to needle -->
+            <path class="dim" d="M84 44 C84 96 120 110 150 110 L188 110 C196 110 200 116 200 124 V236" stroke="#a78bfa" stroke-width="1.8" fill="none" stroke-dasharray="5 5"/>
+            <!-- needle bar + presser foot (animated) -->
+            <g class="needle">
+              <rect x="188" y="120" width="24" height="120" rx="8" fill="#0f766e"/>
+              <rect x="198" y="232" width="4" height="46" fill="#cbd5e1"/>
+              <circle cx="200" cy="280" r="4" fill="#5eead4"/>
+            </g>
+            <g class="presser">
+              <rect x="178" y="266" width="44" height="16" rx="5" fill="#334155" stroke="#09b2db" stroke-width="1.6"/>
+            </g>
+            <!-- stitch marks under needle -->
+            <g class="fade-late" style="animation-delay:1s" stroke="#f59e0b" stroke-width="3">
+              <path d="M186 300 l12 0 M204 300 l12 0 M222 300 l12 0 M240 300 l12 0"/>
+            </g>
+            <!-- handwheel -->
+            <circle cx="84" cy="390" r="34" fill="#152c38" stroke="#0d9488" stroke-width="2.5"/>
+            <circle cx="84" cy="390" r="12" fill="none" stroke="#09b2db" stroke-width="2"/>
+          </g>
+
+          <!-- floating chips -->
+          <g class="chip-float">
+            <rect x="36" y="440" width="196" height="40" rx="10" fill="rgba(20,28,51,.92)"/>
+            <text x="52" y="465" font-family="monospace" font-size="13" fill="#5eead4">Punto sobre línea ✓</text>
+          </g>
+          <g class="chip-float" style="animation-delay:1.2s">
+            <rect x="410" y="60" width="150" height="34" rx="9" fill="rgba(20,28,51,.92)"/>
+            <text x="424" y="82" font-family="monospace" font-size="12" fill="#a78bfa">#marca_vertical</text>
+          </g>
+        </svg>
+      </div>
+    </header>
+
+    <!-- FEATURES -->
+    <section id="caracteristicas">
+      <div class="kicker">Características</div>
+      <h2>Una estación de patronaje, no un visor</h2>
+      <p class="lead">Cada herramienta del taller tradicional existe aquí como comando deshacible — y cada distancia acepta una fórmula con tus medidas.</p>
+      <div class="grid cols3">
+        <div class="card"><div class="ico" style="background:rgba(13,148,136,.12)">📐</div><h3>Paramétrico de raíz</h3><p>Puntos por distancia+ángulo, sobre línea, perpendicular, bisectriz, intersección XY, triángulo y hombro — todos evalúan <code>waist/4</code>, <code>#incremento</code>, <code>Line_A_B</code> y <code>CurrentLength</code>.</p></div>
+        <div class="card"><div class="ico" style="background:rgba(119,65,220,.12)">🌀</div><h3>Curvas reales</h3><p>Cúbica de 4 puntos, <code>spline multipunto</code> con tangente continua, arco y elipse — la sisa y el cuello salen suaves a la primera.</p></div>
+        <div class="card"><div class="ico" style="background:rgba(16,111,180,.12)">🧩</div><h3>Piezas de producción</h3><p>Margen de costura en inglete, muescas, dirección del hilo, caminos internos, etiquetas móviles, prohibir volteo y cantidad de cortes.</p></div>
+        <div class="card"><div class="ico" style="background:rgba(9,178,219,.12)">🖨️</div><h3>Mesa y mosaico 1:1</h3><p>Tendido con rotación, volteo, anclaje y anidado; imprime la mesa en hojas de tu impresora a escala real con marcas de registro.</p></div>
+        <div class="card"><div class="ico" style="background:rgba(245,158,11,.12)">🤝</div><h3>Puente Seamly2D</h3><p>Abre patrones <code>.val</code> y medidas <code>.vit</code>/<code>.smis</code> incluyendo operaciones, pinzas, grupos e incrementos — con avisos tolerantes.</p></div>
+        <div class="card"><div class="ico" style="background:rgba(13,148,136,.12)">📱</div><h3>Táctil y responsivo</h3><p>La misma app colapsa a raíl de iconos y panel deslizante en pantallas pequeñas — tablet, Raspberry Pi o la pantalla de tu máquina.</p></div>
+      </div>
+    </section>
+
+    <!-- WORKFLOW -->
+    <section id="flujo">
+      <div class="kicker">Flujo de trabajo</div>
+      <h2>Tres modos, un ciclo completo</h2>
+      <div class="mode-row">
+        <div class="mode m1" data-num="01"><h3>✏️ Dibujo</h3><p>Construí la retícula con puntos calculados desde fórmulas y medidas. Grupos de objetos, bloques separados, pinzas y operaciones de copia.</p><span class="kbd">Mayús + D</span></div>
+        <div class="mode m2" data-num="02"><h3>🧩 Pieza</h3><p>Cada pieza con su margen de costura, muescas, flecha de hilo, caminos internos y etiquetas — propiedades completas por botón derecho.</p><span class="kbd">Mayús + P</span></div>
+        <div class="mode m3" data-num="03"><h3>🧺 Mesa</h3><p>Tendé las copias sobre el papel, anidalas automáticamente y exportá el mosaico de impresión a escala 1:1 para tu impresora.</p><span class="kbd">Mayús + L</span></div>
+      </div>
+    </section>
+
+    <!-- COMPAT -->
+    <section id="compatibilidad">
+      <div class="strip">
+        <div>
+          <h3>Motor propio, formato abierto, medidas reales</h3>
+          <p>El núcleo de MODVEX está escrito en <code>Rust</code> con 124 tests y una capa espejo en TypeScript con 96 más: cada acción es un comando deshacible del historial. El documento es JSON abierto y versionable; las fórmulas se evalúan con un parser propio y seguro. Los patrones vienen de tu taller, no de una nube.</p>
+        </div>
+        <div class="formula-box">
+          <div><span class="k">medida</span>  waist_circ = <span class="n">720</span></div>
+          <div><span class="k">var</span>     <span class="v">#drop</span> = <span class="n">15</span></div>
+          <div><span class="k">punto</span>   A1 = A + <span class="v">waist_circ/4</span></div>
+          <div><span class="k">arco</span>    r = <span class="v">Line_A_A1</span> / <span class="n">2</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section style="padding-top:20px">
+      <div class="cta-final">
+        <h2>Abrí tu primer patrón</h2>
+        <p>Sin instalación, sin cuenta, sin nube forzada. MODVEX abre con un documento de ejemplo para que tracés desde el primer minuto — y si venís de Seamly2D, importá tus .val y tus medidas .vit/.smis directamente.</p>
+        <a class="btn btn-white" href="/app/">🧵 Abrir MODVEX ahora →</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot">
+        <div class="col">
+          <a class="brand" href="/"><img src="/modvex-mark.svg" alt="MODVEX" width="30" height="30" /><span>MOD<span class="grad">VEX</span></span></a>
+          <p style="font-size:13px;color:var(--ink-soft);margin-top:12px;max-width:280px;line-height:1.6">CAD de patronaje paramétrico libre, hecho en Costa Rica por <b>CreativeCR</b>.</p>
+        </div>
+        <div class="col">
+          <h4>Producto</h4>
+          <a href="/app/">Abrir la herramienta</a>
+          <a href="https://creativecr.es/articulo-modvex.html" target="_blank" rel="noopener">Manual completo</a>
+          <a href="https://github.com/creativecres/modvex" target="_blank" rel="noopener">Código fuente</a>
+        </div>
+        <div class="col">
+          <h4>CreativeCR</h4>
+          <a href="https://creativecr.es/" target="_blank" rel="noopener">creativecr.es</a>
+          <a href="https://traxelia.creativecr.es/" target="_blank" rel="noopener">TRAXELIA</a>
+          <a href="https://kubrion.creativecr.es/" target="_blank" rel="noopener">KUBRION</a>
+          <a href="https://tyhco.creativecr.es/" target="_blank" rel="noopener">TYHCO</a>
+        </div>
+        <div class="col">
+          <h4>Redes</h4>
+          <div class="social">
+            <a href="https://www.facebook.com/creativecr.es/?ref=pages_you_manage" target="_blank" rel="noopener" aria-label="Facebook">
+              <svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.45 2.89h-2.33v6.99A10 10 0 0 0 22 12z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/creativecr.es/" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg viewBox="0 0 24 24"><path d="M12 2.2c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.7 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.22-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85C2.42 3.97 3.94 2.42 7.15 2.27 8.42 2.21 8.79 2.2 12 2.2zm0 3.1a6.7 6.7 0 1 0 0 13.4 6.7 6.7 0 0 0 0-13.4zm0 11.05a4.35 4.35 0 1 1 0-8.7 4.35 4.35 0 0 1 0 8.7zm6.96-11.3a1.56 1.56 0 1 0 0-3.13 1.56 1.56 0 0 0 0 3.13z"/></svg>
+            </a>
+            <a href="https://www.tiktok.com/@creaticr.es?_t=8kIiU1Ls4zl&_r=1" target="_blank" rel="noopener" aria-label="TikTok">
+              <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 1 1-2.31-2.83v-3.5a6.37 6.37 0 1 0 5.76 6.33V8.69a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.12z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <p class="copy">© 2026 <b>CreativeCR</b> — MODVEX es software libre hecho con ❤️ en Costa Rica · <a href="https://creativecr.es/articulo-modvex.html" target="_blank" rel="noopener" style="color:var(--teal-deep);font-weight:600">manual oficial</a></p>
+    </div>
+  </footer>
+
+</body>
 </html>

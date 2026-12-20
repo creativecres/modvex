@@ -37,7 +37,13 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# SPA Client-Side Routing Fallback
+# La herramienta vive en /app — fallback SPA solo ahí
+[[redirects]]
+  from = "/app/*"
+  to = "/app/index.html"
+  status = 200
+
+# Cualquier otra ruta desconocida cae en la landing
 [[redirects]]
   from = "/*"
   to = "/index.html"
