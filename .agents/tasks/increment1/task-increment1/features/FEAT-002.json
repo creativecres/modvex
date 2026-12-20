@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Add the accessible React/SVG product workspace and connect it to the completed versioned Tauri command surface from FEAT-001. This feature is sequential because it must render the actual backend projection and use backend mutations, not a duplicate frontend model.",
+  "status": "pending",
+  "steps": [
+    "Replace the Vite placeholder with a React application shell containing labelled keyboard-accessible toolbar buttons, status/diagnostics, an editable document-name field, selection inspector, and measurement/calculation panel.",
+    "Add a typed src/api/modvex.ts boundary for Tauri invokes and DTO mapping. Use the dialog plugin to let the user select an open/save path, then pass it to the backend commands; never serialize or validate canonical project JSON in React.",
+    "Render construction points, segments, and cubic Beziers from WorkspaceProjectionDtoV1 in an SVG workspace. Put the X-right/Y-up to SVG mapping in one modelToSvg helper, invert only display Y, and unit-test that pure transform.",
+    "Implement accessible construction-point selection with pointer and keyboard focus. During drag, convert viewport intent to a candidate coordinate and call move_construction_point; update from the backend projection and show backend-returned snapping and validation diagnostics.",
+    "Present the sample document and evaluated synthetic measurement/formula in the live UI. Implement Sample, Open, and Save actions with busy/cancel/error feedback and no long-lived dev process.",
+    "Add Vitest coverage only for pure frontend model-to-SVG and interaction mapping helpers, then update the concise README with precise prerequisites, one-shot verification commands, JSON-only scope, and known Windows compiler-shell gap if unresolved."
+  ],
+  "acceptance_criteria": [
+    "npm run test passes pure transform and interaction tests with no placeholder markup snapshots.",
+    "npm run build succeeds and the React UI invokes actual Tauri commands to create/open/save projects and move construction points.",
+    "The SVG renders points, straight segments, and cubic Beziers from the backend projection; construction points are selectable by keyboard and pointer, and dragging routes through the backend before the projection refreshes.",
+    "The live sample shows a formula-derived measurement and backend diagnostics, confirming integration rather than isolated engines.",
+    "A debug Tauri bundle can be built with npm run tauri build -- --debug when the Visual Studio developer environment is active."
+  ],
+  "verification": [
+    "npm ci",
+    "npm run test",
+    "npm run build",
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets -- -D warnings",
+    "cargo test --workspace",
+    "npm run tauri build -- --debug (from an activated Visual Studio developer shell)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

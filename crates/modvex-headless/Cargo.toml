@@ -1,0 +1,11 @@
+[package]
+name = "modvex-headless"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+modvex-core = { path = "../modvex-core", version = "0.1.0" }
+
+[lints]
+workspace = true

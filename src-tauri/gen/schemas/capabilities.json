@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Main window access to the MODVEX pattern commands.","local":true,"windows":["main"],"permissions":["core:default","allow-create-sample-document","allow-get-workspace-projection","allow-move-construction-point","allow-open-project","allow-save-project"]}}

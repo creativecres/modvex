@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-11-14T19:45:39-06:00",
+  "scope": {
+    "claim_type": "SOURCE FINDING",
+    "statement": "This inventory describes local archive snapshots only. No local Git checkout was found for Seamly2D, Ghidra, or REA."
+  },
+  "repositories": [
+    {
+      "id": "Seamly2D",
+      "claim_type": "SOURCE FINDING",
+      "actual_git_repository": "missing",
+      "archive_path": "D:/WEB CREATIVECR/respaldo/MODVEX/Seamly2D-develop.zip",
+      "archive_sha256": "4572F3CA80B62FC48E1B2632A0793DD8679C09E43FB4E686B930ABA2E991F442",
+      "extracted_snapshot_path": "D:/WEB CREATIVECR/respaldo/MODVEX/docs/research/_scratch/Seamly2D-develop/Seamly2D-develop",
+      "status": "incomplete: extracted source snapshot has no .git directory",
+      "git_remote": null,
+      "head_commit": null,
+      "branch": null,
+      "tags": [],
+      "archive_entry_count": 4426,
+      "extracted_file_count": 4154,
+      "uncompressed_bytes": 127082377,
+      "licenses": [
+        {"claim_type":"SOURCE FINDING","path":"LICENSE","observed_license":"GNU GPL version 3"},
+        {"claim_type":"SOURCE FINDING","path":"LICENSE.md","observed_license":"GNU GPL version 3"},
+        {"claim_type":"SOURCE FINDING","path":"src/libs/fervor/LICENSE","observed_license":"license file present; not classified in this pass"},
+        {"claim_type":"SOURCE FINDING","path":"src/libs/vdxf/libdxfrw/COPYING","observed_license":"license file present; not classified in this pass"},
+        {"claim_type":"SOURCE FINDING","path":"src/libs/vpropertyexplorer/LICENSE.txt","observed_license":"license file present; not classified in this pass"},
+        {"claim_type":"SOURCE FINDING","path":"src/libs/xerces-c/LICENSE","observed_license":"license file present; not classified in this pass"}
+      ],
+      "build_and_dependency_evidence": [
+        {"claim_type":"SOURCE FINDING","path":"Seamly2D.pro","lines":"8-16","observed":"qmake subdirs root with src and out"},
+        {"claim_type":"SOURCE FINDING","path":"common.pri","lines":"69, 95-112","observed":"C++14 configuration and release build revision from git when available"},
+        {"claim_type":"SOURCE FINDING","path":"src/app/seamly2d/seamly2d.pro","lines":"12-13","observed":"Qt core, gui, widgets, xml, svg, printsupport, network, multimedia"},
+        {"claim_type":"SOURCE FINDING","path":"src/app/seamlyme/seamlyme.pro","lines":"9-10","observed":"Qt core, gui, widgets, network, xml, printsupport, svg"},
+        {"claim_type":"SOURCE FINDING","path":"common.pri","lines":"31-39","observed":"Windows MSVC deployment references OpenSSL 3 DLLs and xerces-c_3_3.dll"},
+        {"claim_type":"SOURCE FINDING","path":"src/libs/libs.pro","lines":"3-18","observed":"static-library project list includes qmuparser, vgeometry, vpatterndb, vlayout, vformat, vtools and related libraries"}
+      ],
+      "tests": [
+        {"claim_type":"SOURCE FINDING","path":"src/test/test.pro","lines":"1-7","observed":"ParserTest, Seamly2DTest, TranslationsTest, and CollectionTest subprojects"},
+        {"claim_type":"SOURCE FINDING","path":"src/test/CollectionTest/share","observed":"fixture tree contains 46 .sm2d, 27 .smis, and 10 .smms files"}
+      ]
+    },
+    {
+      "id": "Ghidra",
+      "claim_type": "SOURCE FINDING",
+      "actual_git_repository": "missing",
+      "archive_path": "D:/WEB CREATIVECR/respaldo/MODVEX/ghidra-master.zip",
+      "archive_sha256": "1A06C430F16313F03FF2E685270222CE1561D6506217A1C1081570C8519D0F8C",
+      "extracted_snapshot_path": "D:/WEB CREATIVECR/respaldo/MODVEX/docs/research/_scratch/ghidra-master/ghidra-master",
+      "status": "incomplete: extracted source snapshot has no .git directory",
+      "git_remote": null,
+      "head_commit": null,
+      "branch": null,
+      "tags": [],
+      "archive_entry_count": 25264,
+      "extracted_file_count": 20695,
+      "uncompressed_bytes": 325766544,
+      "licenses": [
+        {"claim_type":"SOURCE FINDING","path":"LICENSE","observed_license":"Apache License 2.0"},
+        {"claim_type":"SOURCE FINDING","path":"NOTICE","observed_license":"notice identifies Apache 2.0 project licensing and module-level third-party license files"},
+        {"claim_type":"SOURCE FINDING","path":"licenses/","observed_license":"license directory present"},
+        {"claim_type":"SOURCE FINDING","path":"GPL/","observed_license":"NOTICE identifies standalone GPL-3 support programs and GPL/licenses directory"}
+      ],
+      "build_and_dependency_evidence": [
+        {"claim_type":"SOURCE FINDING","path":"Ghidra/application.properties","lines":"1-8","observed":"application version 12.3, Gradle minimum 9.1, Java minimum/compiler 25, supported Python 3.9-3.15"},
+        {"claim_type":"SOURCE FINDING","path":"build.gradle","lines":"14-15, 46-47, 55-56, 105-114","observed":"Gradle root build loads configuration, defines Java/Python paths, dependency directory and test/distribution scripts"},
+        {"claim_type":"SOURCE FINDING","path":"README.md","lines":"42-75","observed":"development build documentation calls for JDK 25, Gradle 9.1+, Python 3.9-3.15, and platform C/C++ tooling"},
+        {"claim_type":"SOURCE FINDING","path":"settings.gradle","observed":"root Gradle settings file present"}
+      ],
+      "tests": [
+        {"claim_type":"SOURCE FINDING","path":"Ghidra/Test","observed":"test root present"},
+        {"claim_type":"SOURCE FINDING","path":"Ghidra/Test/IntegrationTest/build.gradle","observed":"integration-test build module present"},
+        {"claim_type":"SOURCE FINDING","path":"Ghidra/Debug/Debugger/src/test","observed":"debugger test source tree present"}
+      ]
+    },
+    {
+      "id": "REA",
+      "claim_type": "SOURCE FINDING",
+      "actual_git_repository": "missing",
+      "archive_path": "D:/WEB CREATIVECR/respaldo/MODVEX/rea-main.zip",
+      "archive_sha256": "44A5E2C55691E117476B04180E8A51EA29F0668F4A0FFF54753D04ADDE5D1B49",
+      "extracted_snapshot_path": "D:/WEB CREATIVECR/respaldo/MODVEX/docs/research/_scratch/rea-main/rea-main",
+      "status": "incomplete: extracted source snapshot has no .git directory",
+      "git_remote": null,
+      "advertised_repository_url": "https://github.com/morluto/rea.git",
+      "head_commit": null,
+      "branch": null,
+      "tags": [],
+      "archive_entry_count": 8582,
+      "extracted_file_count": 7981,
+      "uncompressed_bytes": 97967094,
+      "licenses": [
+        {"claim_type":"SOURCE FINDING","path":"LICENSE","observed_license":"MIT"},
+        {"claim_type":"SOURCE FINDING","path":"THIRD_PARTY_NOTICES.md","observed_license":"third-party notices file present"},
+        {"claim_type":"SOURCE FINDING","path":"third_party/evmole/LICENSE","observed_license":"license file present; not classified in this pass"},
+        {"claim_type":"SOURCE FINDING","path":"third_party/pwndbg/LICENSE.md","observed_license":"license file present; not classified in this pass"}
+      ],
+      "build_and_dependency_evidence": [
+        {"claim_type":"SOURCE FINDING","path":"package.json","lines":"2-8, 35-36","observed":"package rea-agents version 6.8.0, MIT, Node engine ^22.23.4 || ^24.22.1 || >=26.12.1, npm@11.16.0"},
+        {"claim_type":"SOURCE FINDING","path":"package-lock.json","observed":"lockfileVersion 3 with 967 package entries"},
+        {"claim_type":"SOURCE FINDING","path":"package.json","lines":"221-263","observed":"direct runtime dependencies include MCP client/server 2.3.1, Playwright Core 1.64.1, TypeScript-adjacent tooling, parsers, validation and archive libraries"},
+        {"claim_type":"SOURCE FINDING","path":"vitest.config.ts","observed":"Vitest configuration file present"},
+        {"claim_type":"SOURCE FINDING","path":"stryker.config.mjs","observed":"mutation-test configuration file present"}
+      ],
+      "direct_runtime_dependencies": {
+        "claim_type": "SOURCE FINDING",
+        "path": "package.json#dependencies",
+        "versions": {
+          "@babel/parser":"8.0.4", "@babel/types":"8.0.4", "@bufbuild/protobuf":"2.16.0", "@clack/prompts":"1.7.0", "@jridgewell/trace-mapping":"0.3.31", "@lydell/node-pty":"1.1.0", "@modelcontextprotocol/client":"2.3.1", "@modelcontextprotocol/server":"2.3.1", "@msgpack/msgpack":"3.1.3", "@xmldom/xmldom":"0.9.12", "@xterm/addon-serialize":"0.14.0", "@xterm/headless":"6.0.0", "@zip.js/zip.js":"2.15.0", "ajv":"8.20.0", "ajv-formats":"3.0.1", "canonicalize":"3.0.0", "cborg":"6.1.3", "cross-spawn":"7.0.6", "diff":"9.0.0", "evmole":"0.9.3", "graphql":"17.1.0", "har-schema":"2.0.0", "ignore":"7.0.6", "incur":"0.6.1", "isomorphic-git":"1.38.7", "jsonc-parser":"3.3.1", "lossless-json":"4.3.1", "openpgp":"6.3.2", "parse5":"8.0.1", "pino":"10.4.0", "playwright-core":"1.64.1", "plist":"5.0.0", "saxes":"6.0.0", "semver":"7.8.5", "smol-toml":"1.9.0", "stream-chain":"4.2.6", "stream-json":"3.7.0", "tokenx":"1.3.0", "write-file-atomic":"7.0.0", "ws":"8.21.0", "yaml":"2.9.0", "zod":"4.6.6"
+        }
+      },
+      "tests": [
+        {"claim_type":"SOURCE FINDING","path":"tests","observed":"test root present"},
+        {"claim_type":"SOURCE FINDING","path":"tests/acceptance","observed":"acceptance-test directory present"},
+        {"claim_type":"SOURCE FINDING","path":"package.json#scripts.test:run","observed":"declares vitest run"},
+        {"claim_type":"SOURCE FINDING","path":"package.json#scripts.test:python","observed":"declares python3 scripts/run-python-tests.py"}
+      ]
+    }
+  ],
+  "environment_verification": {
+    "claim_type": "OBSERVED BEHAVIOR",
+    "command": "Get-Command qmake,qmake6,qmake-qt5,cmake,cl,g++,mingw32-make,nmake,python,java,gradle,node,npm",
+    "observed": {
+      "qmake":"NOT_FOUND", "qmake6":"NOT_FOUND", "qmake-qt5":"NOT_FOUND", "cmake":"NOT_FOUND", "cl":"NOT_FOUND", "g++":"NOT_FOUND", "mingw32-make":"NOT_FOUND", "nmake":"NOT_FOUND", "gradle":"NOT_FOUND", "python":"3.13.5", "java":"21.0.6", "node":"22.22.1", "npm":"11.5.1"
+    },
+    "conclusion":"Seamly2D qmake/Qt compilation and Qt tests were not attempted because qmake and C/C++ toolchains were unavailable. Ghidra and REA builds were out of scope for this targeted Seamly2D verification."
+  }
+}

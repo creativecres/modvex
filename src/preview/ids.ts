@@ -1,0 +1,22 @@
+/** UUID v5 of the Rust sample keys. Hardcoded so the browser bundle does not ship a uuid package. */
+export const SAMPLE_IDS = {
+  document: "0c790268-28e6-5665-8f45-799a11d2cc99",
+  waist: "f3645161-a1ca-5bf9-b5cd-18a86aaa5f38",
+  ease: "d27e885d-e74f-5666-b1b7-c291a473fad3",
+  piece: "303cf0d9-2f4f-58c4-ba9e-f24f812b9def",
+  waistQuarter: "74da3375-3fef-5003-a1ba-cbb9fb6feeda",
+  centerHem: "78aaa38c-7e9d-54ac-993c-d8bed1c9811a",
+  sideHip: "eefbdcfd-c695-54e8-b158-c5e2b23c0c53",
+  sideArmhole: "b334384f-3c1f-51a9-a57f-88d5485c67b2",
+  shoulderTip: "bd9b1b0a-9a6f-5427-864e-38d3b55ed1eb",
+  centerNeck: "433f480f-d35f-5e34-982e-52c2bf74a55d",
+  neckControl: "eb7a5335-1620-5a7e-a866-bc2a28b1bcfe",
+  shoulderControl: "de3601de-5ee5-58f1-99ae-cbc9d9447a3d",
+  hem: "2fa66bb2-6b97-5c46-9501-72c4f7534cea",
+  sideLower: "16ffd835-b754-5fb5-ac14-be9c720523c0",
+  sideUpper: "882e67d2-2c3a-533c-bd6f-0b36761725d1",
+  center: "5c1c0b84-0f59-5bed-afe1-a1f4383729e2",
+  shoulderSide: "eeb7d2b4-7a03-59d0-b504-dd44de0ad7de",
+  neckline: "3e07ec47-805f-5e54-93cf-698894f7aa45",
+  talla: "6fef4ab0-a89a-54f4-a989-2fdb06af992a",
+} as const;

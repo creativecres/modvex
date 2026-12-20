@@ -1,0 +1,25 @@
+{
+  "project_type": "Greenfield desktop application root containing only MODVEX research documentation and third-party archive snapshots; the product must be a Tauri 2 desktop app with a Rust core crate and React/TypeScript frontend.",
+  "language": "Rust for the authoritative domain core; TypeScript/React for presentation and interaction.",
+  "build_system": "Create an npm + Vite frontend at the MODVEX root and a Cargo workspace containing crates/modvex-core plus src-tauri. Use local @tauri-apps/cli through npm scripts, not a global CLI.",
+  "test_framework": "Rust built-in unit/integration tests for the core; Vitest only for pure TypeScript transformations and interaction helpers, never markup snapshots.",
+  "build_command": "npm ci && npm run build && cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && npm run tauri build -- --debug",
+  "test_command": "npm run test && cargo test --workspace",
+  "verification_instructions": "Do not run a long-lived dev server. Run the lockfile install, TypeScript test/build, Rust format/clippy/test, then one debug Tauri bundle build. The final native bundle command requires an activated Visual Studio developer environment because this shell cannot find cl/link/msbuild.",
+  "snapshot_or_generated_files": "Cargo.lock and package-lock.json are required locked dependency records. Tauri debug output belongs under target/ and must not be committed unless the generated-project conventions explicitly require it.",
+  "environment_constraints": "Workspace root is d:\\WEB CREATIVECR\\respaldo\\MODVEX, which contains spaces. Do not touch docs/research/_scratch or the Seamly2D-develop.zip, ghidra-master.zip, rea-main.zip, and skills-main.zip archives. Node v22.22.1, npm 11.5.1, rustc/cargo 1.97.1, Git, and WebView2 157.0.4341.46 are available. pnpm and a global Tauri CLI are absent. Visual Studio 2022 Professional is installed but its compiler tools are not loaded into this shell.",
+  "contribution_requirements": "No root AGENTS.md, CONTRIBUTING.md, .kiro, source code, manifests, tests, or root README existed when planned. Never copy, adapt, import, build from, or modify Seamly2D, Ghidra, REA, or their snapshots. Do not expose .env data. Do not commit, deploy, publish, or alter unrelated workspace projects.",
+  "key_patterns": "The research blueprint requires a UI-free deterministic Rust core, thin Tauri command adapter, React-owned ephemeral view state only, canonical finite millimetre geometry with X-right/Y-up coordinates, explicit versioned DTOs, typed safe diagnostics, a hand-written bounded formula language without eval, UUID-based references, and JSON persistence behind a future repository boundary. SVG presentation inverts Y in one named frontend transform; snapping/validation/formula evaluation stay in Rust.",
+  "relevant_files": [
+    "docs/research/README.md",
+    "docs/research/EVIDENCE_INVENTORY.md",
+    "docs/research/MODVEX_ARCHITECTURE_BLUEPRINT.md",
+    "docs/research/MODVEX_GEOMETRY_SPECIFICATION.md",
+    "docs/research/MODVEX_PARAMETRIC_ENGINE_SPECIFICATION.md",
+    "docs/research/MODVEX_DEPENDENCY_AND_LICENSE_AUDIT.md",
+    "docs/research/MODVEX_ENGINEERING_ROADMAP.md",
+    "docs/research/MODVEX_FUNCTIONAL_BLUEPRINT.md",
+    "docs/research/MODVEX_FEATURE_PARITY_MATRIX.md"
+  ],
+  "directory_structure": "docs/research contains independently authored MODVEX research records and docs/research/_scratch contains third-party extracted snapshots that are off-limits. Root files are research archives and a logo image; the planned source layout is crates/modvex-core for the reusable Rust domain, src-tauri for Tauri setup/commands, src for React UI, and docs for MODVEX-only dependency and derivation records."
+}

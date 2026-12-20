@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<pattern>
+  <version>0.7.0</version>
+  <unit>cm</unit>
+  <increments>
+    <increment name="caida" formula="1.5"/>
+  </increments>
+  <draw name="Delantero">
+    <calculation>
+      <point type="single" x="10" y="45" id="1" name="A" mx="0.3" my="0.3"/>
+      <point type="endLine" id="2" name="A1" basePoint="1" length="18" angle="0" mx="0.5" my="-0.4"/>
+      <point type="endLine" id="3" name="A2" basePoint="1" length="21" angle="270" mx="-1.8" my="0.3"/>
+      <point type="pointOfIntersection" id="4" name="A3" firstPoint="2" secondPoint="3" mx="0.5" my="0.5"/>
+      <point type="alongLine" id="5" name="A4" firstPoint="1" secondPoint="3" length="CurrentLength/2" mx="-1.8" my="0"/>
+      <spline type="path" id="7" name="Sisa">
+        <pathPoint pSpline="2" angle1="0" angle2="110" length1="2" length2="4"/>
+        <pathPoint pSpline="4" angle1="35" angle2="250" length1="3" length2="5"/>
+      </spline>
+      <line id="8" firstPoint="1" secondPoint="2"/>
+      <line id="9" firstPoint="4" secondPoint="3"/>
+      <line id="10" firstPoint="3" secondPoint="1"/>
+      <line id="11" firstPoint="1" secondPoint="5"/>
+      <operation type="moving" id="20" angle="0" length="24" suffix="_esp">
+        <source><item idObject="1"/><item idObject="3"/></source>
+        <destination><item idObject="21"/><item idObject="23"/></destination>
+      </operation>
+    </calculation>
+    <modeling>
+      <point type="modeling" id="30" idObject="1" mx="0.3" my="0.3"/>
+      <point type="modeling" id="31" idObject="2" mx="0.5" my="-0.4"/>
+      <point type="modeling" id="32" idObject="4" mx="0.5" my="0.5"/>
+      <point type="modeling" id="33" idObject="3" mx="-1.8" my="0.3"/>
+      <spline type="modeling" id="34" idObject="7"/>
+      <point type="modeling" id="35" idObject="1" mx="0.3" my="0.3"/>
+    </modeling>
+    <details>
+      <detail closed="1" id="40" name="Delantero" supplement="1" width="1">
+        <node type="NodePoint" nodeType="Contour" idObject="30"/>
+        <node type="NodeSpline" nodeType="Contour" idObject="34"/>
+        <node type="NodePoint" nodeType="Contour" idObject="32"/>
+        <node type="NodePoint" nodeType="Contour" idObject="33"/>
+        <node type="NodePoint" nodeType="Contour" idObject="35"/>
+      </detail>
+    </details>
+  </draw>
+</pattern>

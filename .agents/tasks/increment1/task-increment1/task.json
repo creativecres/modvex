@@ -1,0 +1,7 @@
+{
+  "task_id": "task-increment1",
+  "task_description": "Build the first executable, independently engineered MODVEX desktop vertical slice: a Tauri 2 React/TypeScript shell backed by an original Rust pattern, geometry, measurement/formula, and JSON persistence core.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

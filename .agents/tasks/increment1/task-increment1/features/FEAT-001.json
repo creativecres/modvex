@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Create the buildable MODVEX workspace and independently authored Rust domain vertical slice. This feature is sequentially required by FEAT-002 because the React workspace must consume its versioned Tauri projections rather than recreate domain logic.",
+  "status": "pending",
+  "steps": [
+    "Manually create the root npm/Vite React TypeScript package, Cargo workspace, crates/modvex-core crate, src-tauri Tauri 2 shell, locked manifests, ignore rules, and concise README without scanning or modifying research archives.",
+    "Add docs/DEPENDENCIES.md and docs/INDEPENDENT_DERIVATION.md. Record every direct package's exact resolved version, source URL, manifest-declared license, purpose, and clean-room derivation; retain only reviewed permissive direct dependencies.",
+    "Implement modvex-core diagnostic, geometry, formula, pattern, measurement, validation, sample, and JSON persistence modules. Use deterministic UUID v5 seeds, schema version 1, mm/right-handed model coordinates, finite/range validation, and a documented tolerance profile.",
+    "Implement point/line distance and classified intersection plus cubic Bezier evaluate, derivative, sample, and bounds; return typed diagnostics for invalid values and degeneracies rather than panic or placeholder geometry.",
+    "Implement the bounded handwritten formula lexer/parser/AST/evaluator for named measurement references, scalar/mm values, mm/cm constructors, parentheses, and arithmetic. Evaluate in deterministic dependency order, detect self/multi-node cycles, report typed unit/ref/numeric diagnostics, and never use eval.",
+    "Implement versioned JSON save/open through a ProjectStore boundary, reject malformed and future schemas safely, validate entity references and non-finite geometry, and create a synthetic formula-backed sample document whose computed measurement feeds a visible construction point.",
+    "Create thin Tauri state/DTO/command modules exposing create_sample_document, get_workspace_projection, move_construction_point, open_project, and save_project. Keep authoritative document state, snapping, validation, persistence, and formula calls in Rust; leave visual interaction for FEAT-002."
+  ],
+  "acceptance_criteria": [
+    "cargo test -p modvex-core passes original normal and error cases for geometry, formula unit mismatches/unresolved values/cycle detection, deterministic sample identities, validation, JSON round trip, malformed inputs, and future-version rejection.",
+    "The workspace compiles with npm run build, cargo fmt --all -- --check, cargo clippy --workspace --all-targets -- -D warnings, and cargo test --workspace.",
+    "The Tauri adapter returns a versioned projection and diagnostics while containing no authoritative geometry or formula implementation.",
+    "No product manifest, source, test, or build path references docs/research/_scratch or any third-party archive."
+  ],
+  "verification": [
+    "npm ci",
+    "npm run build",
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets -- -D warnings",
+    "cargo test -p modvex-core",
+    "cargo test --workspace",
+    "npm run tauri build -- --debug (from an activated Visual Studio developer shell)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

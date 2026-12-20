@@ -1,0 +1,13 @@
+node_modules/
+dist/
+target/
+.vite/
+*.log
+
+# research/vendor dumps (local only — sources consulted for compat work)
+*.zip
+docs/research/_scratch/
+graphify-out/
+scratch/
+nul
+*.dxf

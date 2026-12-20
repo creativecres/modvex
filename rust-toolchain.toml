@@ -1,0 +1,5 @@
+# Pinned toolchain for reproducible builds (R8-G1).
+# Bump deliberately and re-run the release gates when upgrading.
+[toolchain]
+channel = "1.97.1"
+profile = "minimal"
