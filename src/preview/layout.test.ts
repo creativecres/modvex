@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_IDS } from "./ids";
-import { autoNest, DEFAULT_LAYOUT, exportLayoutSvg, layoutSheet, outlinePointNames } from "./layout";
+import { autoNest, DEFAULT_LAYOUT, exportLayoutDxf, exportLayoutSvg, layoutSheet, outlinePointNames } from "./layout";
 import { previewSample } from "./session";
 
 function outlinePaths(svg: string): string[] {
@@ -240,5 +240,35 @@ describe("internal paths", () => {
     expect(sheet.copies[0]!.internal).toHaveLength(1);
     const svg = exportLayoutSvg(document);
     expect(svg).toContain('data-kind="internal"');
+  });
+});
+
+describe("exportLayoutDxf", () => {
+  it("emits AC1015 header, mm units, layers and a closed piece polyline", () => {
+    const dxf = exportLayoutDxf(previewSample().document!);
+    expect(dxf).toContain("$ACADVER\n1\nAC1015");
+    expect(dxf).toContain("$INSUNITS\n70\n4");
+    for (const layer of ["PIECE", "SEAM", "GRAIN", "NOTCH", "LABEL", "BORDER", "INTERNAL"]) {
+      expect(dxf).toContain(`2\n${layer}\n`);
+    }
+    expect(dxf).toContain("8\nPIECE\n90\n");
+    expect(dxf.endsWith("0\nEOF\n")).toBe(true);
+    expect(dxf).toContain("Cuarto delantero");
+  });
+
+  it("emits one PIECE polyline per copy and flips Y around the sheet", () => {
+    const document = structuredClone(previewSample().document!);
+    document.pieces[0]!.quantity = 2;
+    const dxf = exportLayoutDxf(document);
+    const pieces = dxf.match(/0\nLWPOLYLINE\n8\nPIECE\n/g) ?? [];
+    expect(pieces).toHaveLength(2);
+    // Sheet y-down -> DXF y-up: all emitted coordinates stay inside 0..height.
+    const height = layoutSheet(document).height;
+    const ys = [...dxf.matchAll(/\n20\n(-?[\d.]+)\n/g)].map((m) => Number(m[1]));
+    expect(ys.length).toBeGreaterThan(0);
+    for (const y of ys) {
+      expect(y).toBeGreaterThanOrEqual(-0.01);
+      expect(y).toBeLessThanOrEqual(height + 0.01);
+    }
   });
 });

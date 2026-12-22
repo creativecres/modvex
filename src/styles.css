@@ -957,6 +957,76 @@ input:focus-visible {
   margin-top: 0.75rem;
 }
 
+.grade-panel {
+  border-top: 1px solid var(--border);
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+}
+
+.grade-panel h2 {
+  margin: 0 0 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.grade-panel h3 {
+  margin: 0.6rem 0 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.grade-dim {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.grade-dim .field { flex: 1; margin: 0; }
+
+.grade-dim select { width: 100%; }
+
+.grade-dim .objects-delete { flex: none; margin-bottom: 0.1rem; }
+
+.grade-add {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.grade-add .field { margin: 0; }
+
+.grade-panel > button {
+  margin-top: 0.25rem;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-lowest);
+  color: var(--ink);
+}
+
+.grade-panel > button:hover { background: var(--surface-container); }
+
+.grade-add button {
+  align-self: flex-start;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: white;
+}
+
+.grade-rules { margin-top: 0.3rem; }
+
+.grade-rules .field { width: 4.5rem; }
+
+.grade-rules td:first-child { font-size: 0.75rem; color: var(--muted); }
+
 .canvas.layout-workspace {
   background: #d5d5d5;
   overflow: auto;
@@ -994,6 +1064,27 @@ input:focus-visible {
   flex: 1;
   color: var(--muted, #667);
 }
+
+.layout-sheet:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+.layout-rotation-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: var(--fs-label);
+}
+
+.layout-rotation-field input {
+  width: 3.6rem;
+  padding: 0.2rem 0.3rem;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-lowest);
+  color: var(--ink);
+}
+
+.layout-rotation-field input:disabled { opacity: 0.5; }
 
 .layout-copy { cursor: grab; }
 

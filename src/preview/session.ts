@@ -11,6 +11,7 @@ import type {
   Measurement,
   MeasurementProfile,
   NotchKind,
+  ObjectGroup,
   PatternDocument,
   Piece,
   StraightSegment,
@@ -298,6 +299,7 @@ export function formulaValues(document: PatternDocument): Map<string, number> {
       values.set(increment.key, increment.source.value);
       continue;
     }
+    if (increment.source.kind !== "formula") continue;
     const solved = evaluateExpression(increment.source.expression, values);
     if (solved !== null) {
       values.set(`#${increment.key}`, solved);

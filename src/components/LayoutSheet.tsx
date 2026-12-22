@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import type { PatternDocument } from "../api";
 import {
   DEFAULT_LAYOUT,
@@ -80,12 +80,52 @@ export function LayoutSheet({
     });
   }
 
+  function commitFreeRotation(deg: number) {
+    if (!selectedCopy || !Number.isFinite(deg)) return;
+    const key = `${selectedCopy.pieceId}:${selectedCopy.copyIndex}`;
+    onPlacement?.(key, {
+      rotation: ((deg % 360) + 360) % 360,
+      flip: selectedCopy.flip,
+      x: selectedCopy.pinned ? selectedCopy.x : undefined,
+      y: selectedCopy.pinned ? selectedCopy.y : undefined,
+    });
+  }
+
+  /** Keep rotation/flip but return the copy to the flow packing. */
+  function unpin() {
+    if (!selectedCopy) return;
+    const key = `${selectedCopy.pieceId}:${selectedCopy.copyIndex}`;
+    onPlacement?.(key, { rotation: selectedCopy.rotation, flip: selectedCopy.flip });
+  }
+
+  /** Arrow-key nudge on the selected copy: 1 mm, Shift = 10 mm. */
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (!selectedCopy) return;
+    const step = event.shiftKey ? 10 : 1;
+    const delta: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
+    const d = delta[event.key];
+    if (!d) return;
+    event.preventDefault();
+    const key = `${selectedCopy.pieceId}:${selectedCopy.copyIndex}`;
+    onPlacement?.(key, {
+      rotation: selectedCopy.rotation,
+      flip: selectedCopy.flip,
+      x: Math.max(0, selectedCopy.x + d[0]),
+      y: Math.max(0, selectedCopy.y + d[1]),
+    });
+  }
+
   return (
-    <div className="layout-sheet">
+    <div className="layout-sheet" tabIndex={0} onKeyDown={onKeyDown}>
       <div className="layout-sheet-tools">
         <span className="layout-sheet-hint">
           {selectedCopy
-            ? `${selectedCopy.name} — ${selectedCopy.rotation}°${selectedCopy.flip ? " espejo" : ""}${selectedCopy.pinned ? " fijada" : ""}`
+            ? `${selectedCopy.name} — ${selectedCopy.rotation}°${selectedCopy.flip ? " espejo" : ""}${selectedCopy.pinned ? " fijada" : ""} · ←→↑↓ mueve`
             : "Clic para seleccionar · arrastra para colocar"}
         </span>
         <button
@@ -95,6 +135,19 @@ export function LayoutSheet({
         >
           Rotar 90°
         </button>
+        <label className="layout-rotation-field" title="Rotación libre en grados">
+          <input
+            type="number"
+            aria-label="Rotación (grados)"
+            disabled={!selectedCopy}
+            value={selectedCopy?.rotation ?? 0}
+            step={15}
+            min={0}
+            max={359}
+            onChange={(event) => commitFreeRotation(Number(event.target.value))}
+          />
+          °
+        </label>
         <button
           type="button"
           disabled={!selectedCopy || flipForbidden}
@@ -102,6 +155,14 @@ export function LayoutSheet({
           title={flipForbidden ? "La pieza prohíbe voltearla (forbid_flip)" : "Voltear la copia seleccionada"}
         >
           Voltear
+        </button>
+        <button
+          type="button"
+          disabled={!selectedCopy?.pinned}
+          onClick={unpin}
+          title="Soltar la posición fijada (conserva rotación y volteo)"
+        >
+          Soltar
         </button>
         <button type="button" onClick={() => onNest?.()} title="Reordenar todas las copias minimizando espacio">
           Anidar

@@ -37,11 +37,11 @@ export function PieceDialog({
   const edgeOptions = [
     ...document.segments.map((segment) => ({
       id: segment.id,
-      label: `Línea ${segment.name ?? `${pointNames.get(segment.start_id) ?? "?"}–${pointNames.get(segment.end_id) ?? "?"}`}`,
+      label: `Línea ${pointNames.get(segment.start_id) ?? "?"}–${pointNames.get(segment.end_id) ?? "?"}`,
     })),
     ...document.curves.map((curve) => ({
       id: curve.id,
-      label: `Curva ${curve.name ?? `${pointNames.get(curve.start_id) ?? "?"}–${pointNames.get(curve.end_id) ?? "?"}`}`,
+      label: `Curva ${pointNames.get(curve.start_id) ?? "?"}–${pointNames.get(curve.end_id) ?? "?"}`,
     })),
   ];
   const toggleInternal = (edgeId: string, checked: boolean) => {

@@ -32,7 +32,7 @@ describe("evaluateExpression", () => {
 
 describe("formulaValues", () => {
   it("exposes measurement keys, #increments and Line_ variables", () => {
-    const doc = previewSample().document;
+    const doc = previewSample().document!;
     const map = formulaValues(doc);
     expect(map.get("waist")).toBe(700);
     expect(map.get("ease")).toBeGreaterThan(0);

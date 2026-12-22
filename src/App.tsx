@@ -118,7 +118,7 @@ import {
   formulaValues,
 } from "./preview/session";
 import { evaluateExpression, formulaOrNumber } from "./preview/formula";
-import { A4_TILE, autoNest, DEFAULT_LAYOUT, exportLayoutSvg, exportTiledPrintHtml, layoutSheet, type LayoutOptions, type LayoutPlacements, type TileOptions } from "./preview/layout";
+import { A4_TILE, autoNest, DEFAULT_LAYOUT, exportLayoutDxf, exportLayoutSvg, exportTiledPrintHtml, layoutSheet, type LayoutOptions, type LayoutPlacements, type TileOptions } from "./preview/layout";
 import { measurementTableRows } from "./preview/measurements";
 import { importMeasurementsXml, importValXml } from "./preview/valimport";
 import { pieceOutlinePoints } from "./preview/outline";
@@ -900,7 +900,7 @@ export function App() {
         if (selectedId) deleteSelectedPoint();
         return;
       }
-      if (key === "enter" && ctrl) {
+      if (key === "enter" && (event.ctrlKey || event.metaKey)) {
         if (selected) {
           event.preventDefault();
           setPropertiesPointId(selected.id);
@@ -1550,21 +1550,30 @@ export function App() {
 
   async function onExportDxf() {
     try {
-      const result = await exportDxf({
-        sheet_width_mm: layoutOpts.paperWidth,
-        margin_mm: layoutOpts.margin,
-        gap_mm: layoutOpts.gap,
-      });
-      setDxfResult(result);
-      if (result.dxf === null) {
-        setCommandError("Exportación DXF rechazada por el núcleo.");
-        return;
+      if (isTauri()) {
+        const result = await exportDxf({
+          sheet_width_mm: layoutOpts.paperWidth,
+          margin_mm: layoutOpts.margin,
+          gap_mm: layoutOpts.gap,
+        });
+        setDxfResult(result);
+        if (result.dxf === null) {
+          setCommandError("Exportación DXF rechazada por el núcleo.");
+          return;
+        }
+        downloadBlob(
+          result.dxf,
+          "application/dxf",
+          `${patternRef.current?.name ?? "modvex"}-corte.dxf`,
+        );
+      } else {
+        const dxf = exportLayoutDxf(requireDocument(), layoutOpts, layoutPlacements);
+        downloadBlob(
+          dxf,
+          "application/dxf",
+          `${patternRef.current?.name ?? "modvex"}-corte.dxf`,
+        );
       }
-      downloadBlob(
-        result.dxf,
-        "application/dxf",
-        `${patternRef.current?.name ?? "modvex"}-corte.dxf`,
-      );
       setCommandError(null);
     } catch (error) {
       setCommandError(errorText(error));

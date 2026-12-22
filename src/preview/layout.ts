@@ -65,6 +65,11 @@ export interface LayoutCopy {
   /** Internal paths (dart legs, pocket lines) drawn inside the copy. */
   internal: string[];
   seam: string | null;
+  /** Sheet-mm point lists for CAD export (DXF); same geometry as the strings. */
+  outlinePoints: ModelPoint[] | null;
+  seamPoints: ModelPoint[] | null;
+  internalPoints: ModelPoint[][];
+  notchPoints: ModelPoint[];
   grainline: { x1: number; y1: number; x2: number; y2: number } | null;
   /** Cell origin in sheet mm. */
   x: number;
@@ -87,7 +92,7 @@ export interface LayoutSheetData {
   excluded: { id: string; name: string }[];
 }
 
-interface ModelPoint {
+export interface ModelPoint {
   x: number;
   y: number;
 }
@@ -175,10 +180,13 @@ export function layoutSheet(
       }
       const placed = box
         ? drawCell(transformed, box, seamMm, cellX, cellY)
-        : { outline: null, seam: null };
+        : { outline: null, seam: null, outlinePoints: null, seamPoints: null };
       const grain = box && grainline ? transformGrainline(grainline, box, cellX, cellY, rotation, flip) : null;
       const internal = box
         ? internalEdgePaths(document, piece.id, box, cellX, cellY, rotation, flip)
+        : [];
+      const notchPoints = box
+        ? notchPositions(document, piece.id, box, cellX, cellY, rotation, flip)
         : [];
       copies.push({
         pieceId: piece.id,
@@ -189,7 +197,11 @@ export function layoutSheet(
         outline: placed.outline,
         seam: placed.seam,
         grainline: grain,
-        internal,
+        internal: internal.map((path) => path.d),
+        outlinePoints: placed.outlinePoints,
+        seamPoints: placed.seamPoints,
+        internalPoints: internal.map((path) => path.points),
+        notchPoints,
         x: cellX,
         y: cellY,
         pinned,
@@ -229,8 +241,11 @@ export function layoutSheet(
 
 /**
  * Bottom-left auto-nesting: every copy is placed greedily at the lowest
- * free corner, trying 0° and 90°. Existing flips are preserved; manual
- * pinning is discarded (the nest owns every position).
+ * free corner. Orientation candidates are the 8 compass rotations — for
+ * each, the real transformed geometry supplies the bounding box, so a
+ * diagonal piece can win a better corner. Existing flips are preserved
+ * (and `forbid_flip` pieces never gain one); manual pinning is discarded
+ * (the nest owns every position).
  */
 export function autoNest(
   document: PatternDocument,
@@ -238,26 +253,39 @@ export function autoNest(
   placements: LayoutPlacements = {},
 ): LayoutPlacements {
   const { paperWidth, paperHeight, margin, gap } = sanitize(options);
+  const ROTATIONS = [0, 45, 90, 135, 180, 225, 270, 315];
   interface Cell {
     key: string;
     flip: boolean;
-    width0: number;
-    height0: number;
+    /** Pre-computed bbox per rotation; deduped to unique sizes. */
+    orientations: { rotation: number; w: number; h: number }[];
+    area: number;
   }
   const cells: Cell[] = [];
   for (const piece of document.pieces) {
     if (piece.visible === false || piece.include_in_layout === false) continue;
     const geometry = pieceGeometry(document, piece.id);
-    const box = geometry.length < 2 ? null : boundsOf(geometry);
-    const width0 = box ? box.maxX - box.minX : LABEL_WIDTH;
-    const height0 = box ? box.maxY - box.minY : LABEL_HEIGHT;
     const count = Math.max(0, Math.trunc(piece.quantity ?? 1));
+    const seen = new Set<string>();
+    const orientations: { rotation: number; w: number; h: number }[] = [];
+    for (const rotation of ROTATIONS) {
+      const transformed = transformGeometry(geometry, rotation, false);
+      const box = transformed.length < 2 ? null : boundsOf(transformed);
+      const w = box ? box.maxX - box.minX : LABEL_WIDTH;
+      const h = box ? box.maxY - box.minY : LABEL_HEIGHT;
+      const sig = `${w.toFixed(1)}x${h.toFixed(1)}`;
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      orientations.push({ rotation, w, h });
+    }
+    const box0 = geometry.length < 2 ? null : boundsOf(geometry);
+    const area = box0 ? (box0.maxX - box0.minX) * (box0.maxY - box0.minY) : LABEL_WIDTH * LABEL_HEIGHT;
     for (let index = 0; index < count; index += 1) {
       const key = `${piece.id}:${index}`;
-      cells.push({ key, flip: placements[key]?.flip ?? false, width0, height0 });
+      cells.push({ key, flip: placements[key]?.flip ?? false, orientations, area });
     }
   }
-  cells.sort((a, b) => b.width0 * b.height0 - a.width0 * a.height0);
+  cells.sort((a, b) => b.area - a.area);
 
   interface Rect { x: number; y: number; w: number; h: number }
   const placed: Rect[] = [];
@@ -265,10 +293,6 @@ export function autoNest(
   const pageCount = () => Math.max(1, placed.length ? Math.ceil((Math.max(...placed.map((r) => r.y + r.h)) + margin) / (paperHeight ?? Infinity)) : 1);
 
   for (const cell of cells) {
-    const orientations: { rotation: number; w: number; h: number }[] = [
-      { rotation: 0, w: cell.width0, h: cell.height0 },
-      { rotation: 90, w: cell.height0, h: cell.width0 },
-    ];
     const candidates: { x: number; y: number }[] = [{ x: margin, y: margin }];
     if (paperHeight !== null) {
       for (let p = 1; p <= pageCount() + 1; p += 1) {
@@ -278,9 +302,10 @@ export function autoNest(
     for (const rect of placed) {
       candidates.push({ x: rect.x + rect.w + gap, y: rect.y });
       candidates.push({ x: rect.x, y: rect.y + rect.h + gap });
+      candidates.push({ x: rect.x + rect.w + gap, y: rect.y + rect.h + gap });
     }
-    let best: { x: number; y: number; rotation: number; score: number } | null = null;
-    for (const orientation of orientations) {
+    let best: { x: number; y: number; rotation: number; w: number; h: number; score: number } | null = null;
+    for (const orientation of cell.orientations) {
       for (const spot of candidates) {
         if (spot.x + orientation.w > paperWidth - margin + 0.001) continue;
         if (
@@ -297,22 +322,27 @@ export function autoNest(
             spot.y + orientation.h > rect.y,
         );
         if (overlaps) continue;
-        const score = (spot.y + orientation.h) * 100000 + spot.x;
+        // Bottom-left wins; ties prefer axis-aligned orientations.
+        const score =
+          (spot.y + orientation.h) * 100000 + spot.x + (orientation.rotation % 90 === 0 ? 0 : 1);
         if (!best || score < best.score) {
-          best = { x: spot.x, y: spot.y, rotation: orientation.rotation, score };
+          best = { x: spot.x, y: spot.y, rotation: orientation.rotation, w: orientation.w, h: orientation.h, score };
         }
       }
     }
     if (!best) {
       // Nothing fits — drop at the bottom of the sheet.
+      const o = cell.orientations[0]!;
       best = {
         x: margin,
         y: placed.length ? Math.max(...placed.map((r) => r.y + r.h)) + gap : margin,
-        rotation: 0,
+        rotation: o.rotation,
+        w: o.w,
+        h: o.h,
         score: Infinity,
       };
     }
-    placed.push({ x: best.x, y: best.y, w: orientations[best.rotation === 90 ? 1 : 0]!.w, h: orientations[best.rotation === 90 ? 1 : 0]!.h });
+    placed.push({ x: best.x, y: best.y, w: best.w, h: best.h });
     result[cell.key] = { rotation: best.rotation, flip: cell.flip, x: best.x, y: best.y };
   }
   return result;
@@ -459,6 +489,93 @@ text { font: 4mm sans-serif; fill: #000; }
 </style></head><body>${pages}</body></html>`;
 }
 
+/** DXF layers — mirrors crates/modvex-core/src/dxf.rs (AC1015, mm). */
+const DXF_LAYERS: [string, number][] = [
+  ["PIECE", 7],
+  ["SEAM", 1],
+  ["GRAIN", 3],
+  ["NOTCH", 5],
+  ["INTERNAL", 4],
+  ["LABEL", 7],
+  ["BORDER", 8],
+];
+
+function dxfNum(value: number): string {
+  const v = Math.round(value * 100) / 100;
+  return v === 0 ? "0.00" : v.toFixed(2);
+}
+
+/**
+ * DXF (AC1015 ASCII) export of the composed sheet — the browser mirror of
+ * `scene_to_dxf`. Sheet coordinates are emitted Y-up (CAD convention) by
+ * flipping around the sheet height. Layers: PIECE outline, SEAM allowance,
+ * INTERNAL paths, GRAIN line, NOTCH points, LABEL text, BORDER rect.
+ */
+export function exportLayoutDxf(
+  document: PatternDocument,
+  options: LayoutOptions = DEFAULT_LAYOUT,
+  placements: LayoutPlacements = {},
+): string {
+  const sheet = layoutSheet(document, options, placements);
+  const H = sheet.height;
+  const fy = (y: number) => H - y;
+  const out: string[] = [];
+
+  out.push("0\nSECTION\n2\nHEADER\n");
+  out.push("9\n$ACADVER\n1\nAC1015\n");
+  out.push("9\n$INSUNITS\n70\n4\n"); // 4 = millimetres
+  out.push("0\nENDSEC\n");
+
+  out.push("0\nSECTION\n2\nTABLES\n");
+  out.push(`0\nTABLE\n2\nLAYER\n70\n${DXF_LAYERS.length}\n`);
+  for (const [name, color] of DXF_LAYERS) {
+    out.push(`0\nLAYER\n2\n${name}\n70\n0\n62\n${color}\n6\nCONTINUOUS\n`);
+  }
+  out.push("0\nENDTAB\n0\nENDSEC\n");
+
+  out.push("0\nSECTION\n2\nENTITIES\n");
+  const polyline = (layer: string, points: ModelPoint[], closed: boolean) => {
+    out.push(
+      `0\nLWPOLYLINE\n8\n${layer}\n90\n${points.length}\n70\n${closed ? 1 : 0}\n`,
+    );
+    for (const p of points) {
+      out.push(`10\n${dxfNum(p.x)}\n20\n${dxfNum(fy(p.y))}\n`);
+    }
+  };
+  polyline("BORDER", [
+    { x: 0, y: 0 },
+    { x: sheet.width, y: 0 },
+    { x: sheet.width, y: sheet.height },
+    { x: 0, y: sheet.height },
+  ], true);
+  for (const copy of sheet.copies) {
+    if (copy.outlinePoints && copy.outlinePoints.length > 1) {
+      polyline("PIECE", copy.outlinePoints, true);
+    }
+    if (copy.seamPoints && copy.seamPoints.length > 1) {
+      polyline("SEAM", copy.seamPoints, true);
+    }
+    for (const path of copy.internalPoints) {
+      if (path.length > 1) polyline("INTERNAL", path, false);
+    }
+    if (copy.grainline) {
+      const g = copy.grainline;
+      out.push(
+        `0\nLINE\n8\nGRAIN\n10\n${dxfNum(g.x1)}\n20\n${dxfNum(fy(g.y1))}\n11\n${dxfNum(g.x2)}\n21\n${dxfNum(fy(g.y2))}\n`,
+      );
+    }
+    for (const notch of copy.notchPoints) {
+      out.push(`0\nPOINT\n8\nNOTCH\n10\n${dxfNum(notch.x)}\n20\n${dxfNum(fy(notch.y))}\n`);
+    }
+    const text = copy.name.replace(/[ -]/g, "");
+    out.push(
+      `0\nTEXT\n8\nLABEL\n10\n${dxfNum(copy.textX)}\n20\n${dxfNum(fy(copy.textY))}\n40\n${dxfNum(4)}\n1\n${text}\n`,
+    );
+  }
+  out.push("0\nENDSEC\n0\nEOF\n");
+  return out.join("");
+}
+
 function pieceGeometry(document: PatternDocument, pieceId: string): ModelPoint[] {
   return pieceOutlinePoints(document, pieceId);
 }
@@ -547,6 +664,28 @@ function boundsOf(points: ModelPoint[]): { minX: number; minY: number; maxX: num
   return { minX, minY, maxX, maxY };
 }
 
+/** Notch positions on the sheet: each notch anchors a construction point. */
+function notchPositions(
+  document: PatternDocument,
+  pieceId: string,
+  box: { minX: number; minY: number; maxX: number; maxY: number },
+  originX: number,
+  originY: number,
+  rotationDeg: number,
+  flip: boolean,
+): ModelPoint[] {
+  const piece = document.pieces.find((item) => item.id === pieceId);
+  const points = new Map(document.construction_points.map((point) => [point.id, point]));
+  const out: ModelPoint[] = [];
+  for (const notch of piece?.notches ?? []) {
+    const anchor = points.get(notch.point_id);
+    if (!anchor) continue;
+    const placed = transformGeometry([{ x: anchor.point.x, y: anchor.point.y }], rotationDeg, flip)[0]!;
+    out.push({ x: originX + (placed.x - box.minX), y: originY + (box.maxY - placed.y) });
+  }
+  return out;
+}
+
 function internalEdgePaths(
   document: PatternDocument,
   pieceId: string,
@@ -555,9 +694,9 @@ function internalEdgePaths(
   originY: number,
   rotationDeg: number,
   flip: boolean,
-): string[] {
+): { d: string; points: ModelPoint[] }[] {
   const piece = document.pieces.find((item) => item.id === pieceId);
-  const paths: string[] = [];
+  const paths: { d: string; points: ModelPoint[] }[] = [];
   for (const edgeId of piece?.internal_edge_ids ?? []) {
     const segment = document.segments.find((item) => item.id === edgeId);
     const curve = segment ? undefined : document.curves.find((item) => item.id === edgeId);
@@ -566,7 +705,7 @@ function internalEdgePaths(
     if (segment) {
       const a = document.construction_points.find((point) => point.id === segment.start_id);
       const b = document.construction_points.find((point) => point.id === segment.end_id);
-      if (a && b) polyline = [{ x: a.x, y: a.y }, { x: b.x, y: b.y }];
+      if (a && b) polyline = [{ x: a.point.x, y: a.point.y }, { x: b.point.x, y: b.point.y }];
     } else if (curve) {
       const resolve = (id: string) => document.construction_points.find((point) => point.id === id);
       const start = resolve(curve.start_id);
@@ -575,10 +714,10 @@ function internalEdgePaths(
       const end = resolve(curve.end_id);
       if (start && control1 && control2 && end) {
         polyline = flattenCubic(
-          { x: start.x, y: start.y },
-          { x: control1.x, y: control1.y },
-          { x: control2.x, y: control2.y },
-          { x: end.x, y: end.y },
+          { x: start.point.x, y: start.point.y },
+          { x: control1.point.x, y: control1.point.y },
+          { x: control2.point.x, y: control2.point.y },
+          { x: end.point.x, y: end.point.y },
         );
       }
     }
@@ -587,7 +726,7 @@ function internalEdgePaths(
       x: originX + (point.x - box.minX),
       y: originY + (box.maxY - point.y),
     }));
-    paths.push(commandPath(placed, false));
+    paths.push({ d: commandPath(placed, false), points: placed });
   }
   return paths;
 }
@@ -598,24 +737,28 @@ function drawCell(
   seamMm: number | null,
   originX: number,
   originY: number,
-): { outline: string | null; seam: string | null } {
+): { outline: string | null; seam: string | null; outlinePoints: ModelPoint[] | null; seamPoints: ModelPoint[] | null } {
   const mapped = geometry.map((point) => ({
     x: originX + (point.x - box.minX),
     y: originY + (box.maxY - point.y),
   }));
   const closed = pathClosed(mapped);
   const outline = commandPath(mapped, closed);
-  if (seamMm === null || !closed) return { outline, seam: null };
+  if (seamMm === null || !closed) {
+    return { outline, seam: null, outlinePoints: mapped, seamPoints: null };
+  }
   const source = samePoint(geometry[0]!, geometry[geometry.length - 1]!)
     ? geometry.slice(0, -1)
     : geometry;
   const offset = offsetClosedPolyline(source, seamMm);
-  if (offset.length < 3) return { outline, seam: null };
-  const seam = commandPath(offset.map((point) => ({
+  if (offset.length < 3) {
+    return { outline, seam: null, outlinePoints: mapped, seamPoints: null };
+  }
+  const seamMapped = offset.map((point) => ({
     x: originX + (point.x - box.minX),
     y: originY + (box.maxY - point.y),
-  })), true);
-  return { outline, seam };
+  }));
+  return { outline, seam: commandPath(seamMapped, true), outlinePoints: mapped, seamPoints: seamMapped };
 }
 
 function pathClosed(points: ModelPoint[]): boolean {

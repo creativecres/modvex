@@ -122,7 +122,7 @@ export function importValXml(source: string, seed?: ReadonlyMap<string, number>)
     segments: ctx.document.segments.length,
     curves: ctx.document.curves.length,
     pieces: ctx.document.pieces.length,
-    increments: ctx.document.increments.length,
+    increments: (ctx.document.increments ?? []).length,
   };
   if (stats.points === 0) {
     throw new Error("El .val no contiene puntos importables.");
@@ -149,7 +149,7 @@ function importDraw(draw: XmlLike, ctx: Ctx) {
     for (const el of elements.filter(
       (item) => !["point", "spline", "arc", "elArc", "line", "operation"].includes(item.tagName),
     )) {
-      importCalcObject(item, blockId, ctx);
+      importCalcObject(el, blockId, ctx);
     }
   }
   for (const modeling of children(draw, "modeling")) {
